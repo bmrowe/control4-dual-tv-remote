@@ -1,0 +1,268 @@
+<devicedata>
+  <copyright>Copyright 2026 Bryan Rowe.</copyright>
+  <manufacturer>Samsung</manufacturer>
+  <name>Dual TV Remote</name>
+  <model>Dual TV Remote</model>
+  <creator>Bryan Rowe</creator>
+  <created>11/22/2026 12:00 PM</created>
+  <modified/>
+  <version/>
+  <small image_source="c4z">icons/device_sm.gif</small>
+  <large image_source="c4z">icons/device_lg.gif</large>
+  <control>lua_gen</control>
+  <driver>DriverWorks</driver>
+  <minimum_os_version>3.3.0</minimum_os_version>
+  <proxies qty="1">
+    <proxy proxybindingid="5001" name="Watch TVs" primary="True" image_source="c4z" large_image="icons/device_lg.gif" small_image="icons/device_sm.gif">uibutton</proxy>
+  </proxies>
+  <capabilities>
+    <navigator_display_option proxybindingid="5001">
+      <display_icons>
+        <Icon height="300" width="300">controller://driver/dual_tv_remote/icons/tabs/300x300/tvs.png</Icon>
+        <Icon height="90" width="90">controller://driver/dual_tv_remote/icons/tabs/90x90/tvs.png</Icon>
+        <Icon height="70" width="70">controller://driver/dual_tv_remote/icons/tabs/70x70/tvs.png</Icon>
+        <state id="on">
+          <Icon height="300" width="300">controller://driver/dual_tv_remote/icons/tabs/300x300/tvs_on.png</Icon>
+          <Icon height="90" width="90">controller://driver/dual_tv_remote/icons/tabs/90x90/tvs_on.png</Icon>
+          <Icon height="70" width="70">controller://driver/dual_tv_remote/icons/tabs/70x70/tvs_on.png</Icon>
+        </state>
+      </display_icons>
+    </navigator_display_option>
+    <web_view_url proxybindingid="5001">controller://driver/dual_tv_remote/remote/index.html</web_view_url>
+    <mobile_web_view_enabled>True</mobile_web_view_enabled>
+  </capabilities>
+  <controlmethod>other</controlmethod>
+  <config>
+    <script file="driver.lua" jit="1"/>
+    <documentation file="www/documentation/index.html"/>
+    <properties>
+      <property>
+        <name>Driver</name>
+        <type>LABEL</type>
+        <default>Driver Settings</default>
+      </property>
+      <property>
+        <name>Driver Status</name>
+        <type>STRING</type>
+        <default/>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Driver Version</name>
+        <type>STRING</type>
+        <default/>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Log Mode</name>
+        <type>LIST</type>
+        <default>Off</default>
+        <items>
+          <item>Off</item>
+          <item>Print</item>
+          <item>Log</item>
+          <item>Print and Log</item>
+        </items>
+      </property>
+      <property>
+        <name>Log Level</name>
+        <type>LIST</type>
+        <default>3 - Info</default>
+        <items>
+          <item>0 - Fatal</item>
+          <item>1 - Error</item>
+          <item>2 - Warning</item>
+          <item>3 - Info</item>
+          <item>4 - Debug</item>
+          <item>5 - Trace</item>
+          <item>6 - Ultra</item>
+        </items>
+      </property>
+      <property>
+        <name>TVs</name>
+        <type>LABEL</type>
+        <default>TVs</default>
+      </property>
+      <property>
+        <name>Left TV</name>
+        <type>DEVICE_SELECTOR</type>
+        <items>
+          <item>tv_ip_Samsung_QN55QN85DAFXZA.c4z</item>
+        </items>
+        <multiselect>false</multiselect>
+      </property>
+      <property>
+        <name>Left TV Name</name>
+        <type>STRING</type>
+        <default>Left</default>
+      </property>
+      <property>
+        <name>Right TV</name>
+        <type>DEVICE_SELECTOR</type>
+        <items>
+          <item>tv_ip_Samsung_QN55QN85DAFXZA.c4z</item>
+        </items>
+        <multiselect>false</multiselect>
+      </property>
+      <property>
+        <name>Right TV Name</name>
+        <type>STRING</type>
+        <default>Right</default>
+      </property>
+      <property>
+        <name>Room</name>
+        <type>LABEL</type>
+        <default>Room</default>
+      </property>
+      <property>
+        <name>Audio From</name>
+        <type>LIST</type>
+        <items>
+          <item>Left</item>
+          <item>Right</item>
+        </items>
+        <default>Left</default>
+      </property>
+      <property>
+        <name>Select Room Source</name>
+        <type>LIST</type>
+        <items>
+          <item>Yes</item>
+          <item>No</item>
+        </items>
+        <default>Yes</default>
+      </property>
+      <property>
+        <name>Apps</name>
+        <type>LABEL</type>
+        <default>App buttons (run Scan TV Apps to fill these lists)</default>
+      </property>
+      <property>
+        <name>App 1</name>
+        <type>DYNAMIC_LIST</type>
+        <default>None</default>
+        <readonly>false</readonly>
+      </property>
+      <property>
+        <name>App 2</name>
+        <type>DYNAMIC_LIST</type>
+        <default>None</default>
+        <readonly>false</readonly>
+      </property>
+      <property>
+        <name>App 3</name>
+        <type>DYNAMIC_LIST</type>
+        <default>None</default>
+        <readonly>false</readonly>
+      </property>
+      <property>
+        <name>App 4</name>
+        <type>DYNAMIC_LIST</type>
+        <default>None</default>
+        <readonly>false</readonly>
+      </property>
+      <property>
+        <name>App 5</name>
+        <type>DYNAMIC_LIST</type>
+        <default>None</default>
+        <readonly>false</readonly>
+      </property>
+      <property>
+        <name>App 6</name>
+        <type>DYNAMIC_LIST</type>
+        <default>None</default>
+        <readonly>false</readonly>
+      </property>
+      <property>
+        <name>App 7</name>
+        <type>DYNAMIC_LIST</type>
+        <default>None</default>
+        <readonly>false</readonly>
+      </property>
+      <property>
+        <name>App 8</name>
+        <type>DYNAMIC_LIST</type>
+        <default>None</default>
+        <readonly>false</readonly>
+      </property>
+      <property>
+        <name>Watch TVs</name>
+        <type>LABEL</type>
+        <default>When Watch TVs starts</default>
+      </property>
+      <property>
+        <name>Left Default App</name>
+        <type>DYNAMIC_LIST</type>
+        <default>None</default>
+        <readonly>false</readonly>
+      </property>
+      <property>
+        <name>Right Default App</name>
+        <type>DYNAMIC_LIST</type>
+        <default>None</default>
+        <readonly>false</readonly>
+      </property>
+    </properties>
+    <actions>
+      <action>
+        <name>Watch TVs</name>
+        <command>WATCH_TVS</command>
+      </action>
+      <action>
+        <name>All Off</name>
+        <command>ALL_OFF</command>
+      </action>
+      <action>
+        <name>Scan TV Apps</name>
+        <command>SCAN_APPS</command>
+      </action>
+    </actions>
+    <commands>
+      <command>
+        <name>WATCH_TVS</name>
+        <description>Watch TVs (turn both TVs on and open default apps)</description>
+      </command>
+      <command>
+        <name>ALL_OFF</name>
+        <description>Turn both TVs and the room off</description>
+      </command>
+      <command>
+        <name>LAUNCH_APP</name>
+        <description>Open PARAM1 on the PARAM2 TV</description>
+        <params>
+          <param>
+            <name>App</name>
+            <type>CUSTOM_SELECT:GetAppsForProgramming</type>
+            <search />
+          </param>
+          <param>
+            <name>TV</name>
+            <type>LIST</type>
+            <items>
+              <item>Left</item>
+              <item>Right</item>
+              <item>Both</item>
+            </items>
+          </param>
+        </params>
+      </command>
+    </commands>
+  </config>
+  <connections>
+    <connection>
+      <id>5001</id>
+      <facing>6</facing>
+      <connectionname>UIBUTTON</connectionname>
+      <type>2</type>
+      <consumer>False</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>False</linelevel>
+      <classes>
+        <class>
+          <classname>UIBUTTON</classname>
+        </class>
+      </classes>
+    </connection>
+  </connections>
+</devicedata>
