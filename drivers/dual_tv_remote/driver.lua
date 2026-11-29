@@ -28,6 +28,7 @@ local TV_PROXY_BINDING = 5001
 local LAST_ROOM = "LastRoom"
 
 --- Room variable ids (Snap One's ROOM_VARS).
+local ROOM_SELECTED = 1000
 local ROOM_VOLUME = 1011
 local ROOM_MUTED = 1018
 
@@ -67,6 +68,9 @@ local tvs = {
 }
 
 local room = { id = nil, volume = nil, muted = false }
+
+--- TVs the page has turned on or opened an app on since the last All off.
+local wanted = { L = false, R = false }
 
 -------------------------------------------------------------------------------
 -- Helpers
@@ -261,6 +265,7 @@ local function subscribe(side)
 end
 
 local function power(side, state)
+  wanted[side] = state == "on"
   local id = tvId(side)
   if id then
     C4:SendToDevice(id, "REMOTE_POWER", { STATE = state })
@@ -284,6 +289,7 @@ local function launch(side, app)
       return
     end
   end
+  wanted[side] = true
   log:info("%s TV: open %s", tvName(side), name)
   C4:SendToDevice(id, "REMOTE_LAUNCH", { APP = name, LABEL = name })
   tvs[side].app = name
@@ -348,7 +354,42 @@ end
 -- Activities
 -------------------------------------------------------------------------------
 
---- Watch TVs: select the audio TV as the room's source, turn both TVs on, and
+--- Make the audio TV the room's source unless it already is. All off sends
+--- ROOM_OFF, which takes the room's audio path down, and opening an app on a TV
+--- does not bring it back by itself; selecting the TV in the room does.
+--- @return boolean selected true when the room was told to select it.
+local function ensureRoomSource()
+  if Properties["Select Room Source"] == "No" or not ensureRoom() then
+    return false
+  end
+  local proxy = tvProxy(audioSide())
+  if not proxy then
+    log:warn("No TV proxy found for the %s TV; not selecting a room source", tvName(audioSide()))
+    return false
+  end
+  if tonumber(C4:GetDeviceVariable(room.id, ROOM_SELECTED)) == proxy then
+    return false
+  end
+  log:info("Selecting the %s TV as the source in room %d", tvName(audioSide()), room.id)
+  C4:SendToDevice(room.id, "SELECT_VIDEO_DEVICE", { deviceid = proxy })
+  -- Switching the room's source can turn off the TV that was the source before.
+  SetTimer("WatchReassert", REASSERT_MS, function()
+    for _, side in ipairs(SIDES) do
+      if wanted[side] then
+        power(side, "on")
+      end
+    end
+  end)
+  return true
+end
+
+--- Open an app on one TV, making sure the room's audio is up first.
+local function launchWithAudio(side, app)
+  ensureRoomSource()
+  launch(side, app)
+end
+
+--- Watch TVs: turn both TVs on, select the audio TV as the room's source, and
 --- open each TV's default app if it was off.
 local function watch(roomId)
   if roomId then
@@ -357,20 +398,10 @@ local function watch(roomId)
   ensureRoom()
   local wasOff = { L = tvs.L.power ~= "on", R = tvs.R.power ~= "on" }
   log:info("Watch TVs in room %s", tostring(room.id))
-
-  local selected = false
-  if Properties["Select Room Source"] ~= "No" and room.id then
-    local proxy = tvProxy(audioSide())
-    if proxy then
-      C4:SendToDevice(room.id, "SELECT_VIDEO_DEVICE", { deviceid = proxy })
-      selected = true
-    else
-      log:warn("No TV proxy found for the %s TV; not selecting a room source", tvName(audioSide()))
-    end
-  end
   for _, side in ipairs(SIDES) do
     power(side, "on")
   end
+  local selected = ensureRoomSource()
 
   local function openDefaults()
     for _, side in ipairs(SIDES) do
@@ -381,11 +412,6 @@ local function watch(roomId)
     end
   end
   if selected then
-    SetTimer("WatchReassert", REASSERT_MS, function()
-      for _, side in ipairs(SIDES) do
-        power(side, "on")
-      end
-    end)
     SetTimer("WatchDefaults", DEFAULTS_MS, openDefaults)
   else
     openDefaults()
@@ -569,10 +595,10 @@ function EC.LAUNCH_APP(tParams)
   end
   local target = tParams.TV or "Both"
   if target ~= "Right" then
-    launch("L", app)
+    launchWithAudio("L", app)
   end
   if target ~= "Left" then
-    launch("R", app)
+    launchWithAudio("R", app)
   end
 end
 
@@ -659,10 +685,10 @@ function PAGE.DTV_LAUNCH(data)
     return
   end
   if data.tv == "L" or data.tv == "B" then
-    launch("L", app)
+    launchWithAudio("L", app)
   end
   if data.tv == "R" or data.tv == "B" then
-    launch("R", app)
+    launchWithAudio("R", app)
   end
 end
 
@@ -670,6 +696,9 @@ function PAGE.DTV_POWER(data)
   local side = validSide(data.tv)
   if side and (data.state == "on" or data.state == "off") then
     power(side, data.state)
+    if data.state == "on" then
+      ensureRoomSource()
+    end
   end
 end
 

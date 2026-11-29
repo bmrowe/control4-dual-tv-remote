@@ -31,11 +31,15 @@ button { font: inherit; color: inherit; background: var(--card-2); border: 0.5px
   border-radius: 12px; padding: 0; cursor: pointer; touch-action: manipulation; }
 button:active, button.pressed { background: #33333a; transform: scale(0.97); }
 svg { display: block; }
-.views { position: relative; height: 100%; overflow: hidden; }
+/* clip, not just hidden: a hidden box can still be scrolled sideways (by focus or
+   scrollIntoView), which slides the off-screen Settings panel into view. */
+.views { position: relative; height: 100%; overflow: hidden; overflow: clip; }
 .view { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
   padding: max(12px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom));
   transition: transform 0.25s ease; display: flex; flex-direction: column; }
-#settings { transform: translateX(100%); background: var(--bg); }
+#settings { transform: translateX(100%); background: var(--bg); visibility: hidden;
+  transition: transform 0.25s ease, visibility 0s linear 0.25s; }
+.show-settings #settings { visibility: visible; transition: transform 0.25s ease; }
 .show-settings #main { transform: translateX(-30%); }
 .show-settings #settings { transform: translateX(0); }
 .wrap { width: 100%; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; flex: 1; }
@@ -58,15 +62,16 @@ svg { display: block; }
 .pwr.waking { color: #ef9f27; border-color: #854f0b; }
 .tv.unset { opacity: 0.5; }
 
-.target { display: flex; align-items: center; gap: 12px; margin: 12px 0 10px; }
-.target > span { font-size: 12px; color: var(--text-3); white-space: nowrap; }
-.target .seg { flex: 1; }
-.seg { display: flex; border: 0.5px solid var(--line-2); border-radius: 10px; overflow: hidden; }
-.seg button { flex: 1; border: 0; border-radius: 0; background: var(--card); color: var(--text-2);
-  font-size: 13px; padding: 7px 0; }
-.seg button + button { border-left: 0.5px solid var(--line-2); }
-.seg button.on { background: var(--text); color: var(--bg); font-weight: 600; }
-.seg button:active { transform: none; }
+.confirm { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center;
+  justify-content: center; padding: 24px; z-index: 10; }
+.confirm.show { display: flex; }
+.confirm .box { width: 100%; max-width: 320px; background: var(--card); border: 0.5px solid var(--line-2);
+  border-radius: 16px; padding: 20px 18px 16px; text-align: center; }
+.confirm h2 { font-size: 17px; font-weight: 600; margin: 0 0 6px; }
+.confirm p { font-size: 13.5px; color: var(--text-2); margin: 0 0 18px; line-height: 1.45; }
+.confirm .btns { display: flex; gap: 10px; }
+.confirm .btns button { flex: 1; height: 46px; font-size: 15px; }
+.confirm .yes { color: var(--danger); border-color: var(--danger-line); background: var(--danger-bg); font-weight: 600; }
 
 .apps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 8px; }
 .app { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0;
@@ -168,14 +173,7 @@ select { font: inherit; font-size: 14px; color: var(--text); background: var(--c
         </div>
       </div>
 
-      <div class="target">
-      <span>Open on</span>
-      <div class="seg" id="seg">
-        <button data-t="L" class="on" id="segL">Left</button>
-        <button data-t="R" id="segR">Right</button>
-        <button data-t="B" id="segB">Both</button>
-      </div>
-      </div>
+      <div class="lbl">Apps · <b id="aname">Left TV</b></div>
       <div class="apps" id="apps"></div>
 
       <div class="lbl">Remote · <b id="rname">Left TV</b></div>
@@ -220,6 +218,16 @@ select { font: inherit; font-size: 14px; color: var(--text); background: var(--c
   </section>
 </div>
 <div class="toast" id="toast"></div>
+<div class="confirm" id="confirm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="box">
+    <h2 id="confirmTitle">Turn off both TVs?</h2>
+    <p>This turns off both TVs and the room's audio.</p>
+    <div class="btns">
+      <button id="confirmNo">Cancel</button>
+      <button class="yes" id="confirmYes">Turn Off</button>
+    </div>
+  </div>
+</div>
 
 <script>
 (function () {
@@ -333,8 +341,7 @@ select { font: inherit; font-size: 14px; color: var(--text); background: var(--c
       R: { name: 'Right', configured: true, power: 'off', app: '', apps: [], default: '' }
     }
   };
-  var sel = 'L';         // TV the remote drives
-  var target = 'L';      // TV(s) apps open on
+  var sel = 'L';         // TV the remote and the app buttons act on
   var dragging = false;  // volume slider in use
   var paused = { L: false, R: false };
 
@@ -353,8 +360,7 @@ select { font: inherit; font-size: 14px; color: var(--text); background: var(--c
     return false;
   }
   function availableOnTarget(name) {
-    if (target === 'B') return hasApp('L', name) || hasApp('R', name);
-    return hasApp(target, name);
+    return hasApp(sel, name);
   }
 
   var builtSlots = null;
@@ -392,7 +398,6 @@ select { font: inherit; font-size: 14px; color: var(--text); background: var(--c
     ['L', 'R'].forEach(function (side) {
       var t = S.tvs[side];
       $('name' + side).textContent = t.name;
-      $('seg' + side).textContent = t.name;
       $('defLbl' + side).textContent = t.name + ' TV opens';
       $('tv' + side).classList.toggle('unset', !t.configured);
       var pwr = $('pwr' + side);
@@ -417,6 +422,7 @@ select { font: inherit; font-size: 14px; color: var(--text); background: var(--c
     });
     renderApps();
     $('rname').textContent = S.tvs[sel].name + ' TV';
+    $('aname').textContent = S.tvs[sel].name + ' TV';
     $('vlbl').textContent = 'Volume · from ' + S.tvs[S.audio].name + ' TV';
     var v = S.room && S.room.volume;
     $('vol').classList.toggle('na', v === null || v === undefined);
@@ -437,14 +443,7 @@ select { font: inherit; font-size: 14px; color: var(--text); background: var(--c
     sel = side;
     $('tvL').classList.toggle('sel', side === 'L');
     $('tvR').classList.toggle('sel', side === 'R');
-    if (target !== 'B') setTarget(side);
     render();
-  }
-
-  function setTarget(t) {
-    target = t;
-    ['L', 'R', 'B'].forEach(function (x) { $('seg' + x).classList.toggle('on', x === t); });
-    renderApps();
   }
 
   var toastTimer;
@@ -498,12 +497,11 @@ select { font: inherit; font-size: 14px; color: var(--text); background: var(--c
       b.appendChild(small);
       b.addEventListener('click', function () {
         if (!availableOnTarget(name)) {
-          toast(name + ' is not on ' + (target === 'B' ? 'either TV' : S.tvs[target].name + ' TV'));
+          toast(name + ' is not on the ' + S.tvs[sel].name + ' TV');
           return;
         }
-        send('DTV_LAUNCH', { tv: target, app: name });
-        var where = target === 'B' ? 'both TVs' : S.tvs[target].name + ' TV';
-        toast('Opening ' + name + ' on ' + where);
+        send('DTV_LAUNCH', { tv: sel, app: name });
+        toast('Opening ' + name + ' on the ' + S.tvs[sel].name + ' TV');
         b.classList.add('flash');
         setTimeout(function () { b.classList.remove('flash'); }, 400);
       });
@@ -529,10 +527,6 @@ select { font: inherit; font-size: 14px; color: var(--text); background: var(--c
       send('DTV_POWER', { tv: side, state: on ? 'off' : 'on' });
       toast('Turning ' + S.tvs[side].name + ' TV ' + (on ? 'off' : 'on'));
     });
-  });
-  $('seg').addEventListener('click', function (e) {
-    var t = e.target.getAttribute('data-t');
-    if (t) setTarget(t);
   });
 
   // Remote keys: tap = press; held = hold then release (the TV repeats on its own).
@@ -595,7 +589,13 @@ select { font: inherit; font-size: 14px; color: var(--text); background: var(--c
   });
   $('mute').addEventListener('click', function () { send('DTV_MUTE', {}); });
 
-  $('allOff').addEventListener('click', function () {
+  // All off asks first: it is easy to hit by accident and slow to undo.
+  function closeConfirm() { $('confirm').classList.remove('show'); }
+  $('allOff').addEventListener('click', function () { $('confirm').classList.add('show'); });
+  $('confirmNo').addEventListener('click', closeConfirm);
+  $('confirm').addEventListener('click', function (e) { if (e.target === $('confirm')) closeConfirm(); });
+  $('confirmYes').addEventListener('click', function () {
+    closeConfirm();
     send('DTV_ALL_OFF', {});
     paused = { L: false, R: false };
     toast('Turning everything off');

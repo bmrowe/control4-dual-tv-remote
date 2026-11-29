@@ -6,11 +6,11 @@ from a single screen in the Control4 app, including on iPhone.
 From that screen you can:
 
 - See each TV's power and the app it is showing, and turn either TV on or off.
-- Open an app on the left TV, the right TV, or both.
-- Tap a TV to point the remote (arrows, OK, Back, Home, rewind, play/pause) at
-  it. Holding an arrow repeats it.
+- Tap a TV to pick it. The app buttons and the remote then act on that TV.
+- Use the remote (arrows, OK, Back, Home, rewind, play/pause). Holding an arrow
+  repeats it.
 - Set the room volume and mute.
-- Turn everything off.
+- Turn everything off, after a confirmation.
 - In **Settings**, choose the app each TV opens when Watch TVs starts.
 
 ## Requirements
@@ -32,8 +32,7 @@ two Samsung drivers.
    the screen, in order; leave a slot at None to skip it.
 1. Refresh Navigators. **Watch TVs** shows up in the room.
 
-An app on only one TV opens only there. Its button is dimmed while the other TV
-is selected.
+An app on only one TV is dimmed while the other TV is selected.
 
 ## What Watch TVs does
 
@@ -43,6 +42,10 @@ is selected.
 1. Both TVs turn on. A few seconds later both are told to turn on again, since
    switching the room's source can turn off the TV that was the source before.
 1. Each TV that was off opens its default app, if one is set.
+
+Opening an app or turning a TV on from the screen also selects the **Audio
+From** TV in the room again when the room has lost it (after **All off**, or
+after watching something else), so the sound comes back with the picture.
 
 The **Watch TVs** action and programming command do the same.
 

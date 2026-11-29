@@ -182,6 +182,30 @@ page("DTV_ALL_OFF")
 T.eq("both off", #find("REMOTE_POWER"), 2)
 T.eq("room off", #find("ROOM_OFF", ROOM), 1)
 
+T.section("After All off, opening an app brings the room's audio back")
+-- ROOM_OFF leaves the room with no source (variable 1000 = 0).
+roomVars[1000] = "0"
+sent = {}
+page("DTV_LAUNCH", { tv = "R", app = "Netflix" })
+local reselect = find("SELECT_VIDEO_DEVICE", ROOM)
+T.eq("room selects the audio TV again", reselect[1] and reselect[1].params.deviceid, LEFT_PROXY)
+T.eq(
+  "app opened on the right TV",
+  find("REMOTE_LAUNCH", RIGHT)[1] and find("REMOTE_LAUNCH", RIGHT)[1].params.APP,
+  "Netflix"
+)
+ShimFireTimers()
+local again = find("REMOTE_POWER", RIGHT)
+T.eq("the TV being used is powered on again after the switch", again[#again] and again[#again].params.STATE, "on")
+T.eq("the TV that stayed off is left off", #find("REMOTE_POWER", LEFT), 0)
+
+T.section("No reselect when the room already has the audio TV")
+roomVars[1000] = tostring(LEFT_PROXY)
+sent = {}
+page("DTV_LAUNCH", { tv = "L", app = "YouTube" })
+page("DTV_POWER", { tv = "R", state = "on" })
+T.eq("no SELECT_VIDEO_DEVICE", #find("SELECT_VIDEO_DEVICE"), 0)
+
 T.section("Scan reports a TV that does not answer")
 sent = {}
 ExecuteCommand("SCAN_APPS", {})
