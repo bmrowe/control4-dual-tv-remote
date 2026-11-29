@@ -667,6 +667,11 @@ end
 
 local PAGE = {}
 
+--- The page's start-up check (scripts/split_webview.py) found a problem.
+function PAGE.DTV_BOOT(data)
+  log:warn("Watch TVs page did not start: %s (screen %s)", tostring(data.problem), tostring(data.screen))
+end
+
 function PAGE.DTV_HELLO()
   ensureRoom()
   sendUi()

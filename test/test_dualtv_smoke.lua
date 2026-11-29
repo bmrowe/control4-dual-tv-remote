@@ -199,6 +199,10 @@ local again = find("REMOTE_POWER", RIGHT)
 T.eq("the TV being used is powered on again after the switch", again[#again] and again[#again].params.STATE, "on")
 T.eq("the TV that stayed off is left off", #find("REMOTE_POWER", LEFT), 0)
 
+T.section("A page that fails to start is logged")
+ok, err = pcall(page, "DTV_BOOT", { problem = "part of the page didn't load (app.js)", screen = "390x760" })
+T.check("DTV_BOOT handled", ok, err)
+
 T.section("No reselect when the room already has the audio TV")
 roomVars[1000] = tostring(LEFT_PROXY)
 sent = {}
