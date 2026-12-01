@@ -1,14 +1,9 @@
 # Project-specific targets (see the end of Makefile).
 
 # Only open-source (oss) builds; this project never ships a DriverCentral build.
-# The template builds both, but this file is read last and copier update never
-# touches it, so the override survives template updates.
+# The template builds both by default and supports this narrowing (CONTRIBUTING.md,
+# Distributions): it skips the DriverCentral docs and CI upload on its own.
 DISTRIBUTIONS := oss
-
-# make docs always renders the DriverCentral listing from build/drivercentral,
-# which no longer exists. Turn it off. Make warns that this overrides the
-# template's recipe; that is expected.
-docs-drivercentral: ;
 
 # Copy the built driver to the Windows test VM's Desktop\Control4 folder, where
 # Composer adds it from, over the `windows` SSH alias. Every local build does

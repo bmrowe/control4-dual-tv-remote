@@ -249,8 +249,8 @@ tab.
 
 While `description.md` still has `FACTS-STRIP-URL` for the facts strip,
 `description.html` leaves the strip out and the build prints a warning. Upload
-`banners/facts-strip-2400x136.png` through DriverCentral's description editor
-and put the URL it gives in its place.
+`banners/facts-strip-1200x68.png` through DriverCentral's description editor and
+put the URL it gives in its place.
 
 Step 1 rewrites tracked files in place. Formatting covers `tools/*.py`, all Lua
 under `drivers/`, `src/`, `test/`, `tools/` and `vendor/`, and every Markdown
@@ -267,9 +267,15 @@ and the tree is clean (`verify-clean`).
 
 ### Distributions
 
-Every repo builds two distributions, each its own set of `.c4z` files with code
-paths selected by `#ifdef` directives: `drivercentral`, which defines
-`DRIVERCENTRAL`, and `oss`, which defines `OSS`.
+A repo builds two distributions by default, each its own set of `.c4z` files
+with code paths selected by `#ifdef` directives: `drivercentral`, which defines
+`DRIVERCENTRAL`, and `oss`, which defines `OSS`. A repo that doesn't ship to
+DriverCentral sets `DISTRIBUTIONS := oss` in `Makefile.local`, which
+`copier update` never touches. That is the one supported narrowing: the build
+then makes only `oss`, with no DriverCentral listing and nothing under
+`dist/drivercentral`, so CI uploads only the `oss` artifact. `oss` can't be
+dropped, since releases are built from it, and a build whose `DISTRIBUTIONS`
+leaves it out stops with an error.
 
 The DriverCentral build reports to DriverCentral as the product named by the
 `dc_pid` answer in `.copier-answers.yml`. It is 0 until the product exists in
@@ -372,6 +378,17 @@ made before it, `C4:ProcessTimers` each one 50 ms old by its clock, and
 into the driver itself calls `ShimPersistLand()` where one call ends and the
 next begins, such as before a reload, and before it reads what was stored. A
 suite that needs a write read back at once calls `ShimPersistLater(false)`.
+
+### Timers and HTTP
+
+`ShimFireTimers()` fires every pending timer at once, whatever its delay. Given
+`SetTimer` names, as in `ShimFireTimers("UpdateCheck")`, it fires only those, so
+an hour-long timer such as the Support Code's stays armed and the checks after
+it still see trace output.
+
+`C4:url()` starts a transfer that never answers, as to a host that is not there,
+and the driver's model and version read as `Example Driver` and `1`, so a
+request's User-Agent builds. A suite that needs an answer replaces `C4.url`.
 
 ### Driver-local test support
 
