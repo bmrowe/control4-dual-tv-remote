@@ -15,10 +15,40 @@ From that screen you can:
 
 ## Requirements
 
-Both TVs use this repository's Samsung driver
-(`tv_ip_Samsung_QN55QN85DAFXZA.c4z`), updated to a version with companion remote
-support. This driver does not talk to the TVs itself; it sends commands to the
-two Samsung drivers.
+Both TVs use the Samsung TV driver from
+[bmrowe/control4-samsung-tv](https://github.com/bmrowe/control4-samsung-tv)
+(`tv_ip_Samsung_QN55QN85DAFXZA.c4z`), **version 20261122 or later**: the first
+version with the companion remote commands below. This driver does not talk to
+the TVs itself; it sends commands to the two Samsung drivers.
+
+## Samsung driver commands
+
+The Dual TV Remote and the Samsung driver talk through hidden commands, sent
+with `C4:SendToDevice` to the Samsung driver's device (the proxy each **Left
+TV** / **Right TV** property points at resolves to it). Changing any of them
+means changing both drivers.
+
+Sent to the Samsung driver:
+
+| Command              | Parameters                                                   |
+| -------------------- | ------------------------------------------------------------ |
+| `REMOTE_SUBSCRIBE`   | `DEVICE_ID`: this driver's device, which then gets state     |
+| `REMOTE_UNSUBSCRIBE` | `DEVICE_ID`                                                  |
+| `REMOTE_KEY`         | `KEY`: a TV proxy command name; `ACTION`: press/hold/release |
+| `REMOTE_LAUNCH`      | `APP`: home-screen app name; `LABEL`: name to report back    |
+| `REMOTE_POWER`       | `STATE`: `on` or `off`                                       |
+| `REMOTE_GET_APPS`    | `DEVICE_ID`: where to send the answer                        |
+
+Sent back by the Samsung driver, always from a timer rather than from inside the
+caller's `SendToDevice`:
+
+| Command         | Parameters                                                   |
+| --------------- | ------------------------------------------------------------ |
+| `SAMSUNG_STATE` | `DEVICE_ID`, `POWER` (`on`/`off`), `APP` (last app opened)   |
+| `SAMSUNG_APPS`  | `DEVICE_ID`, `APPS`: home-screen app names separated by `\|` |
+
+`SAMSUNG_STATE` goes to every subscriber whenever the TV's power or current app
+changes, and once right after `REMOTE_SUBSCRIBE`.
 
 ## Setup
 

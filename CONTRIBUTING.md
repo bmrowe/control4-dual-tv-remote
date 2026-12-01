@@ -4,8 +4,8 @@
 
 This project uses [Copier](https://copier.readthedocs.io/) to manage shared
 infrastructure across multiple Control4 driver repositories. Shared code lives
-in a [template repo](https://github.com/bmrowe/control4-driver-template) and
-is synced into each driver project.
+in a [template repo](https://github.com/bmrowe/control4-driver-template) and is
+synced into each driver project.
 
 ### What's Managed by the Template
 
