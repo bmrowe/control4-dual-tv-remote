@@ -51,7 +51,7 @@ command -v gh >/dev/null || { echo "error: gh is not installed" >&2; exit 1; }
 ORG=bmrowe
 NAME=control4-dual-tv-remote
 DESCRIPTION='Dual TV Remote for Control4: one Watch TVs tab driving two Samsung TVs in one room through their Samsung TV drivers'
-VISIBILITY=private
+VISIBILITY=public
 REPO="$ORG/$NAME"
 
 DRIFT=0

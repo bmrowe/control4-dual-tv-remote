@@ -15,11 +15,11 @@ From that screen you can:
 
 ## Requirements
 
-Both TVs use the Samsung TV driver from
-[bmrowe/control4-samsung-tv](https://github.com/bmrowe/control4-samsung-tv)
+Both TVs use the same author's Samsung TV driver
 (`tv_ip_Samsung_QN55QN85DAFXZA.c4z`), **version 20261122 or later**: the first
-version with the companion remote commands below. This driver does not talk to
-the TVs itself; it sends commands to the two Samsung drivers.
+version with the companion remote commands below. That driver is not published
+yet; another driver that answers the same commands works too. This driver does
+not talk to the TVs itself; it sends commands to the two TV drivers.
 
 ## Samsung driver commands
 

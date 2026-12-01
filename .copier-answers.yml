@@ -13,6 +13,6 @@ project_description: 'Dual TV Remote for Control4: one Watch TVs tab driving two
     TVs in one room through their Samsung TV drivers'
 project_name: control4-dual-tv-remote
 readme_driver_slug: dual_tv_remote
-repo_visibility: private
+repo_visibility: public
 stale_issues: false
 vendor_modules: ''

@@ -22,8 +22,7 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 
 ### Added
 
-- Dual TV Remote, moved here from
-  [bmrowe/control4-samsung-tv](https://github.com/bmrowe/control4-samsung-tv)
-  with its history. Same `dual_tv_remote.c4z` filename, driver name and web view
-  URL, so an installed driver updates in place. Needs the Samsung TV driver
-  20261122 or later.
+- Dual TV Remote, moved here from the Samsung TV driver's repository with its
+  history. Same `dual_tv_remote.c4z` filename, driver name and web view URL, so
+  an installed driver updates in place. Needs the Samsung TV driver 20261122 or
+  later.
